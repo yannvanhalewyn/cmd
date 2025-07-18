@@ -1,0 +1,16 @@
+#!/usr/bin/env bb
+
+(def script-dir (-> *file*
+                  java.io.File.
+                  .getParent
+                  java.io.File.
+                  .getParent))
+
+(require '[babashka.classpath :as cp])
+(cp/add-classpath (str script-dir "/src"))
+
+(require
+  '[cmd.core :as core])
+
+(apply core/-main *command-line-args*)
+
