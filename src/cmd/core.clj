@@ -14,23 +14,28 @@
     (u/shell-out ["echo" (str/join "\n" changes) "|" "fzf"])))
 
 (def commands
-  [{:name "Split interactive"
-    :category "JJ"
-    :cmd ["jj" "split" "-i"]}
+  [{:name "Split describe"
+    :category "Jujutsu"
+    :cmd ["jj" "describe"]}
+   {:name "Split describe +change-picker"
+    :category "Jujutsu"
+    :cmd ["jj" "describe"]}
    {:name "Split interactive"
-    :category "JJ"
+    :category "Jujutsu"
     :cmd ["jj" "split" "-i"]}
    {:name "Split interactive +change-picker"
-    :category "JJ"
+    :category "Jujutsu"
+    :cmd ["jj" "split"]}
+   {:name "Make Pull Request"
+    :category "Github"
     :cmd ["jj" "split"]}])
 
 (defn select [options]
-  (println
-    (let [p (p/pipeline
-              (-> (p/process ["echo" (str/join "\n" options)])
-                (p/process "fzf" {:inherit true})))]
-      (run! p/check p)
-      (println (:out (last p))))))
+  (let [p (p/process "fzf --tmux"
+            {:in (str/join "\n" options)
+             :out :string})]
+    (p/check p)
+    (println @(:out p))))
 
 (comment
   (->
@@ -44,8 +49,8 @@
 (defn -main [& args]
   (try
     (select (for [command commands]
-              (format "%s: %s"
-                (u/colorize :cyan (:category command))
+              (format "[%s] %s"
+                (:category command)
                 (:name command))))
     (catch Exception e
       (println (u/colorize :red "ERROR: ") (.getMessage e))
