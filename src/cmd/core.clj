@@ -29,7 +29,11 @@
 
 (comment
   (+ 1 2)
-  (deref (last (mapv :out (p/pipeline (-> (p/process "ls") (p/process "bat" {:out :string})))))))
+  (->> (p/pipeline
+         (-> (p/process "ls") (p/process "bat" {:out :string})))
+    (mapv :out)
+    (last)
+    (deref)))
 
 (comment
   (->

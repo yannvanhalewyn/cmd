@@ -12,5 +12,6 @@
 (require
   '[cmd.core :as core])
 
-(apply core/-main *command-line-args*)
-
+(do
+  (apply core/-main *command-line-args*)
+  nil)

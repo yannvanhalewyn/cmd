@@ -1,11 +1,32 @@
 (ns cmd.commands
   (:require
     [cmd.jj :as jj]
-    [cmd.ui :as ui]))
+    [cmd.ui :as ui]
+    [cmd.utils :as u]))
+
+(defn- select-jj-change []
+  (let [selection (ui/select (jj/get-changes)
+                    {:render-candidate
+                     (fn [{:keys [change-id description _bookmarks]}]
+                       (format "[%s] %s"
+                         change-id description))})]
+    (or (:change-id selection)
+        (throw (ex-info "Invalid chang-id" selection)))))
+
+(defn- describe-with-change-picker []
+  (let [change-id (select-jj-change)]
+    (u/shell-out ["jj" "describe" "-r" change-id]
+      {:echo? true})))
+
+(defn- squash-with-change-picker []
+  (let [change-id (select-jj-change)]
+    (u/shell-out ["jj" "squash" "-f" change-id "-t" (str change-id "-")]
+      {:echo? true})))
 
 (defn- split-with-change-picker []
-  (let [selection (ui/select (jj/get-changes))]
-    (println selection)))
+  (let [change-id (select-jj-change)]
+    (u/shell-out ["jj" "split" "-i" "-r" change-id]
+      {:echo? true})))
 
 (def commands
   [;; Jujutsu
@@ -14,7 +35,15 @@
     :cmd ["jj" "describe"]}
    {:name "Split describe +change-picker"
     :category "Jujutsu"
-    :cmd split-with-change-picker}
+    :cmd describe-with-change-picker}
+
+   {:name "Squash"
+    :category "Jujutsu"
+    :cmd ["jj" "squash"]}
+   {:name "Squash +change-picker"
+    :category "Jujutsu"
+    :cmd squash-with-change-picker}
+
    {:name "Split interactive"
     :category "Jujutsu"
     :cmd ["jj" "split" "-i"]}
