@@ -1,8 +1,8 @@
 (ns cmd.core
   (:require
-   [babashka.process :as p]
-   [clojure.string :as str]
-   [cmd.utils :as u]))
+    [babashka.process :as p]
+    [clojure.string :as str]
+    [cmd.utils :as u]))
 
 ;; jj help -k templates | glow -p
 
@@ -14,7 +14,7 @@
     (u/shell-out ["echo" (str/join "\n" changes) "|" "fzf"])))
 
 (def commands
-  [{:name "Split describe"
+  [{:name "Describe"
     :category "Jujutsu"
     :cmd ["jj" "describe"]}
    {:name "Split describe +change-picker"
@@ -28,34 +28,51 @@
     :cmd ["jj" "split"]}
    {:name "Make Pull Request"
     :category "Github"
-    :cmd ["jj" "split"]}])
+    :cmd ["jj" "split"]}
+   {:name "Sync"
+    :category "Pr Stack"
+    :cmd ["prstack" "sync"]}
+   {:name "Create Pull Requests"
+    :category "Pr Stack"
+    :cmd ["prstack" "create"]}
+   {:name "List Bookmark Tree"
+    :category "Pr Stack"
+    :cmd ["prstack" "list" "--include-prs"]}])
 
-(defn select [options]
-  (let [p (p/process "fzf --tmux"
-            {:in (str/join "\n" options)
-             :out :string})]
-    (p/check p)
-    (println @(:out p))))
+(defn select [options {:keys [render-candidate]}]
+  (let [rendered-candidates (map render-candidate options)
+        p (p/process "fzf --tmux"
+            {:in (str/join "\n" rendered-candidates)
+             :out :string})
+        _ (p/check p)
+        selection (str/trim @(:out p))
+        selected-option (nth options (.indexOf rendered-candidates selection))]
+    selected-option))
 
 (comment
   (->
-   (p/pipeline
-     (-> (p/process "ls")
-       (p/process "cat" {:inherit true})))
-   last
-   :out
-   slurp))
+    (p/pipeline
+      (-> (p/process "ls")
+        (p/process "cat" {:inherit true})))
+    last
+    :out
+    slurp))
 
 (defn -main [& args]
   (try
-    (select (for [command commands]
-              (format "[%s] %s"
-                (:category command)
-                (:name command))))
+    (if-let [cmd (select commands
+                   {:render-candidate
+                    (fn [command]
+                      (format "[%s] %s"
+                        (:category command)
+                        (:name command)))})]
+      (u/shell-out (:cmd cmd))
+      (throw (ex-info "Unknown command" {})))
     (catch Exception e
-      (println (u/colorize :red "ERROR: ") (.getMessage e))
-      (println "\n---\n")
-      (println e))))
+      (when-let [msg (not-empty (.getMessage e))]
+        (println (u/colorize :red "ERROR: ") msg))
+      (println "Exiting")
+      (System/exit 1))))
 
 (comment
   (+ 1 2)
