@@ -3,6 +3,8 @@
     [clojure.string :as str]
     [cmd.utils :as u]))
 
+;; jj help -k templates | glow -p
+
 (defn get-changes []
   (->>
     (u/run-cmd

@@ -1,51 +1,14 @@
 (ns cmd.core
   (:require
     [babashka.process :as p]
-    [cmd.jj :as jj]
+    [cmd.commands :as commands]
     [cmd.ui :as ui]
     [cmd.utils :as u]))
-
-;; jj help -k templates | glow -p
-
-(defn split-with-change-picker []
-  (let [selection (ui/select (jj/get-changes))]
-    (println selection)))
-
-(def commands
-  [;; Jujutsu
-   {:name "Describe"
-    :category "Jujutsu"
-    :cmd ["jj" "describe"]}
-   {:name "Split describe +change-picker"
-    :category "Jujutsu"
-    :cmd split-with-change-picker}
-   {:name "Split interactive"
-    :category "Jujutsu"
-    :cmd ["jj" "split" "-i"]}
-   {:name "Split interactive +change-picker"
-    :category "Jujutsu"
-    :cmd ["jj" "split"]}
-
-   ;; Git / Github
-   {:name "Make Pull Request"
-    :category "Github"
-    :cmd ["prnew"]}
-
-   ;; Pr Stack
-   {:name "Sync"
-    :category "Pr Stack"
-    :cmd ["prstack" "sync"]}
-   {:name "Create Pull Requests"
-    :category "Pr Stack"
-    :cmd ["prstack" "create"]}
-   {:name "List Bookmark Tree"
-    :category "Pr Stack"
-    :cmd ["prstack" "list" "--include-prs"]}])
 
 (defn -main [& args]
   (try
     (if-let [{:keys [cmd]}
-             (ui/select commands
+             (ui/select commands/commands
                {:render-candidate
                 (fn [command]
                   (format "[%s] %s"

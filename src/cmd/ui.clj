@@ -3,9 +3,10 @@
    [babashka.process :as p]
    [clojure.string :as str]))
 
-(defn select [options {:keys [render-candidate]}]
+(defn select [options & [{:keys [render-candidate]
+                          :or {render-candidate identity}}]]
   (let [rendered-candidates (map render-candidate options)
-        p (p/process "fzf --tmux"
+        p (p/process "fzf" ;; ["fzf" "--tmux"]
             {:in (str/join "\n" rendered-candidates)
              :out :string})
         _ (p/check p)
