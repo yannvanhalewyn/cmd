@@ -22,7 +22,7 @@
 (defn get-changes []
   (->>
     (u/run-cmd
-      ["jj" "log" "-r" "trunk()::@" "--no-graph" "-T" log-template])
+      ["jj" "log" "-r" "trunk()::@" "-T" log-template])
     (str/split-lines)
     (into []
       (comp
@@ -30,6 +30,11 @@
         (map parse-change-line)
         (remove #(= (:change-id %) "zzzzzzzz"))))))
 
+(defn get-commit-sha [change-id]
+  (u/run-cmd
+    ["jj" "log" "-r" change-id  "--no-graph" "-T" "commit_id"]))
+
 (comment
   (clojure.pprint/pprint
-   (get-changes)))
+   (get-changes))
+  (get-commit-sha "zo"))

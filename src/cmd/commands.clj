@@ -13,6 +13,14 @@
     (or (:change-id selection)
         (throw (ex-info "Invalid chang-id" selection)))))
 
+(defn- diff-with-change-picker []
+  (let [change-id (select-jj-change)]
+    (if-let [commit-sha (jj/get-commit-sha change-id)]
+      (u/shell-out ["nvim" "-c" (str "DiffviewOpen " commit-sha "^!")]
+        {:echo? true})
+      (throw (ex-info "Could not find commit SHA"
+               {:change-id change-id})))))
+
 (defn- describe-with-change-picker []
   (let [change-id (select-jj-change)]
     (u/shell-out ["jj" "describe" "-r" change-id]
@@ -36,6 +44,9 @@
    {:name "Split describe +change-picker"
     :category "Jujutsu"
     :cmd describe-with-change-picker}
+   {:name "Diff"
+    :category "Jujutsu"
+    :cmd diff-with-change-picker}
 
    {:name "Squash"
     :category "Jujutsu"
