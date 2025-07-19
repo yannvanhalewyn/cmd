@@ -3,9 +3,14 @@
     [clojure.string :as str]
     [cmd.utils :as u]))
 
+(def current-change-icon "◉")
+(def graph-node-icon "○")
+
 (defn- parse-change-line [line]
-  (let [[change-id description bookmarks] (str/split line #",")]
-    {:change-id change-id
+  (let [[change-id description bookmarks] (str/split line #",")
+        [graph-icon change-id] (str/split change-id #"\s+")]
+    {:current-change (= graph-icon current-change-icon)
+     :change-id change-id
      :description description
      :bookmarks bookmarks}))
 

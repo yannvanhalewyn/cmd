@@ -8,8 +8,12 @@
   (let [selection (ui/select (jj/get-changes)
                     {:render-candidate
                      (fn [{:keys [change-id description _bookmarks]}]
-                       (format "[%s] %s"
-                         change-id description))})]
+                       (format "%s %s %s"
+                         (if (:current-change change-id)
+                           jj/current-change-icon
+                           jj/graph-node-icon)
+                         (u/colorize :cyan change-id)
+                         description))})]
     (or (:change-id selection)
         (throw (ex-info "Invalid chang-id" selection)))))
 
@@ -77,4 +81,3 @@
    {:name "List Bookmark Tree"
     :category "Pr Stack"
     :cmd ["prstack" "list" "--include-prs"]}])
-

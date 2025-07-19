@@ -29,3 +29,18 @@
     (println (colorize :gray (str "$ " (str/join " " cmd)))))
   (-> (p/shell cmd {:inherit :true})
     p/check))
+
+(defn ssubs "Safe subs"
+  ([s start end]
+   (when (and s (<= start (count s)) (<= end (count s)))
+     (subs s start end)))
+  ([s start]
+   (when (and s (<= start (count s)))
+     (subs s start))))
+
+(defn right-pad [s width]
+  (format (str "%-" width "s") s))
+
+(comment
+  (ssubs "foo" 0 5)
+  (right-pad "foo" 4))
