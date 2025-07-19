@@ -4,8 +4,8 @@
     [cmd.ui :as ui]
     [cmd.utils :as u]))
 
-(defn- select-jj-change []
-  (let [selection (ui/select (jj/get-changes)
+(defn- select-jj-change [& [{:keys [extra-changes]}]]
+  (let [selection (ui/select (concat (jj/get-changes) extra-changes)
                     {:render-candidate
                      (fn [{:keys [change-id description _bookmarks]}]
                        (format "%s %s %s"
@@ -35,6 +35,13 @@
     (u/shell-out ["jj" "squash" "-f" change-id "-t" (str change-id "-")]
       {:echo? true})))
 
+(defn- squash-with-change-picker-with-parent-picker []
+  (let [change-id (select-jj-change)
+        parent-id (select-jj-change {:extra-changes [{:change-id (str change-id "-")
+                                                      :description "(parent of selected change)"}]})]
+    (u/shell-out ["jj" "squash" "-f" change-id "-t" parent-id]
+      {:echo? true})))
+
 (defn- split-with-change-picker []
   (let [change-id (select-jj-change)]
     (u/shell-out ["jj" "split" "-i" "-r" change-id]
@@ -45,7 +52,7 @@
    {:name "Describe"
     :category "Jujutsu"
     :cmd ["jj" "describe"]}
-   {:name "Split describe +change-picker"
+   {:name "Describe +change-picker"
     :category "Jujutsu"
     :cmd describe-with-change-picker}
    {:name "Diff"
@@ -58,6 +65,9 @@
    {:name "Squash +change-picker"
     :category "Jujutsu"
     :cmd squash-with-change-picker}
+   {:name "Squash +change-picker +parent-picker"
+    :category "Jujutsu"
+    :cmd squash-with-change-picker-with-parent-picker}
 
    {:name "Split interactive"
     :category "Jujutsu"
