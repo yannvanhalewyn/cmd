@@ -4,18 +4,18 @@
     [cmd.ui :as ui]
     [cmd.utils :as u]))
 
-(defn- select-jj-change [& [{:keys [extra-changes]}]]
-  (let [selection (ui/select (concat (jj/get-changes) extra-changes)
-                    {:render-candidate
-                     (fn [{:keys [change-id description _bookmarks]}]
+(defn- select-jj-change [& [{:keys [extra-changes prompt]}]]
+  (let [selection (ui/select (concat extra-changes (jj/get-changes))
+                    {:prompt prompt
+                     :render-candidate
+                     (fn [change]
                        (format "%s %s %s"
-                         (if (:current-change change-id)
-                           jj/current-change-icon
-                           jj/graph-node-icon)
-                         (u/colorize :cyan change-id)
-                         description))})]
+                         (:graph-section change "")
+                         (u/colorize :cyan (:change-id change))
+                         (or (:description change)
+                             (u/colorize :gray "(no description)"))))})]
     (or (:change-id selection)
-        (throw (ex-info "Invalid chang-id" selection)))))
+        (throw (ex-info "Invalid change-id" selection)))))
 
 (defn- diff-with-change-picker []
   (let [change-id (select-jj-change)]

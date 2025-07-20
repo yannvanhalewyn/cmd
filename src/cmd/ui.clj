@@ -22,6 +22,7 @@
         _ (p/check p)
         selection (str/trim @(:out p))
         selection-stripped (strip-ansi selection)
-        rendered-stripped (map strip-ansi rendered-candidates)
-        selected-option (nth options (.indexOf rendered-stripped selection-stripped))]
-    selected-option))
+        rendered-stripped (map (comp strip-ansi str/trim) rendered-candidates)
+        idx (.indexOf rendered-stripped selection-stripped)]
+    (when-not (= idx -1)
+      (nth options idx))))
