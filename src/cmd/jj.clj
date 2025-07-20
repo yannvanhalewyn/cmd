@@ -75,7 +75,12 @@
   (u/run-cmd
     ["jj" "log" "-r" change-id  "--no-graph" "-T" "commit_id"]))
 
+(defn get-bookmarks []
+  (str/split-lines (u/run-cmd ["jj" "bookmark" "list"
+                               "-T" "name ++ \"\\n\""])))
+
 (comment
+  (get-bookmarks)
   (clojure.pprint/pprint
     (get-changes))
   (get-commit-sha "zo"))

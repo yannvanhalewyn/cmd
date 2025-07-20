@@ -15,7 +15,9 @@
                          (:graph-section change "")
                          (u/colorize :cyan (:change-id change))
                          (or (:description change)
-                             (u/colorize :gray "(no description)"))))})]
+                             (u/colorize :gray "(no description)"))
+                         (when-let [bookmarks (:bookmarks change)]
+                           (u/colorize :blue bookmarks))))})]
     (or (:change-id selection)
         (throw (ex-info "Invalid change-id" selection)))))
 
@@ -58,9 +60,20 @@
     (u/run-cmd ["jj" "rebase" "-r" change-id (if after? "-A" "-d") parent-id]
       {:echo? true})))
 
-(defn- rebase-branch []
+(defn- rebase-section []
   (let [source-id (select-jj-change {:prompt "Select start reference to rebase from: "})
         parent-id (select-jj-change {:prompt "Select ref to rebase onto: "})
+        after? (= (ui/select ["Yes" "No"] {:prompt "Rebase after?: "})
+                  "Yes")]
+    (u/run-cmd ["jj" "rebase" "-s" source-id (if after? "-A" "-d") parent-id]
+      {:echo? true})))
+
+(defn- rebase-branch []
+  (let [source-id (ui/select (jj/get-bookmarks)
+                    {:prompt "Select branch to rebase: "})
+        parent-id (select-jj-change {:prompt "Select ref to rebase onto: "}
+                    ;; TODO these extra changes are not being suggested yet
+                    {:extra-changes [{:change-id "master" :description "master"}]})
         after? (= (ui/select ["Yes" "No"] {:prompt "Rebase after?: "})
                   "Yes")]
     (u/run-cmd ["jj" "rebase" "-s" source-id (if after? "-A" "-d") parent-id]
@@ -101,6 +114,9 @@
    {:name "Rebase single change"
     :category "Jujutsu"
     :cmd rebase-single-change}
+   {:name "Rebase section"
+    :category "Jujutsu"
+    :cmd rebase-section}
    {:name "Rebase branch"
     :category "Jujutsu"
     :cmd rebase-branch}
