@@ -11,18 +11,19 @@
     (:name command)))
 
 (defn -main [& _args]
-  (let [max-category-width (apply max (map (comp count :category) commands/commands))]
-    (try
-      (if-let [{:keys [cmd]} (ui/select commands/commands
-                               {:render-candidate #(render-command % max-category-width)})]
-        (cond
-          (or (vector? cmd) (string? cmd))
-          (u/shell-out cmd {:echo? true})
+   (let [max-category-width (apply max (map (comp count :category) commands/commands))]
+     (try
+       (if-let [{:keys [cmd]} (ui/select commands/commands
+                                {:render-candidate #(render-command % max-category-width)
+                                 :header "Select command"})]
+         (cond
+           (or (vector? cmd) (string? cmd))
+           (u/shell-out cmd {:echo? true})
 
-          (fn? cmd) (cmd))
-        (throw (ex-info "Unknown command" {})))
-      (catch Exception e
-        (when-let [msg (not-empty (ex-message e))]
-          (println (u/colorize :red "ERROR: ") msg))
-        (println "Exiting...")
-        (System/exit 1)))))
+           (fn? cmd) (cmd))
+         (throw (ex-info "Unknown command" {})))
+       (catch Exception e
+         (when-let [msg (not-empty (ex-message e))]
+           (println (u/colorize :red "ERROR: ") msg))
+         (println "Exiting...")
+         (System/exit 1)))))

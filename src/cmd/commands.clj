@@ -22,7 +22,7 @@
         (throw (ex-info "Invalid change-id" selection)))))
 
 (defn- diff-with-change-picker []
-  (let [change-id (select-jj-change)]
+  (let [change-id (select-jj-change {:prompt "Select ref to diff: "})]
     (if-let [commit-sha (jj/get-commit-sha change-id)]
       (u/shell-out ["nvim" "-c" (str "DiffviewOpen " commit-sha "^!")]
         {:echo? true})

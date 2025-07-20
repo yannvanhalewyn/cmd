@@ -10,14 +10,16 @@
   [s]
   (str/replace s #"\u001b\[[0-9;]*m" ""))
 
-(defn select [options & [{:keys [render-candidate prompt preview]
+(defn select [options & [{:keys [render-candidate prompt header preview]
                           :or {render-candidate identity}}]]
   (let [rendered-candidates (map render-candidate options)
         p (p/process (cond-> ["fzf" ;; "--tmux"
                               "--layout" "reverse"
-                              "--ansi"]
+                              "--ansi"
+                              "--info" "hidden"]
                        prompt (concat ["--prompt" prompt])
-                       preview (concat ["--preview" preview]))
+                       preview (concat ["--preview" preview])
+                       header (concat ["--header" header]))
             {:in (str/join "\n" rendered-candidates)
              :out :string})
         _ (p/check p)
