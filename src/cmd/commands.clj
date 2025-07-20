@@ -48,6 +48,22 @@
     (u/shell-out ["jj" "split" "-i" "-r" change-id]
       {:echo? true})))
 
+(defn- rebase-single-change []
+  (let [change-id (select-jj-change {:prompt "Select ref to rebase: "})
+        parent-id (select-jj-change {:prompt "Select ref to rebase onto: "})
+        after? (= (ui/select ["Yes" "No"] {:prompt "Rebase after?: "})
+                  "Yes")]
+    (u/run-cmd ["jj" "rebase" "-r" change-id (if after? "-A" "-d") parent-id]
+      {:echo? true})))
+
+(defn- rebase-branch []
+  (let [source-id (select-jj-change {:prompt "Select start reference to rebase from: "})
+        parent-id (select-jj-change {:prompt "Select ref to rebase onto: "})
+        after? (= (ui/select ["Yes" "No"] {:prompt "Rebase after?: "})
+                  "Yes")]
+    (u/run-cmd ["jj" "rebase" "-s" source-id (if after? "-A" "-d") parent-id]
+      {:echo? true})))
+
 (def commands
   [;; Jujutsu
    {:name "Describe"
@@ -63,6 +79,9 @@
    {:name "Squash"
     :category "Jujutsu"
     :cmd ["jj" "squash"]}
+   {:name "Squash +interactive"
+    :category "Jujutsu"
+    :cmd ["jj" "squash" "-i"]}
    {:name "Squash +change-picker"
     :category "Jujutsu"
     :cmd squash-with-change-picker}
@@ -76,6 +95,13 @@
    {:name "Split interactive +change-picker"
     :category "Jujutsu"
     :cmd split-with-change-picker}
+
+   {:name "Rebase single change"
+    :category "Jujutsu"
+    :cmd rebase-single-change}
+   {:name "Rebase branch"
+    :category "Jujutsu"
+    :cmd rebase-branch}
 
    ;; Git / Github
    {:name "Make Pull Request"

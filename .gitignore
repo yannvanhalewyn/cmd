@@ -1,4 +1,4 @@
-.clj-kondo/.cache
+.clj-kondo/*
 .lsp/.cache
 .nrepl-port
 .claude/
