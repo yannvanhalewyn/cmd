@@ -26,24 +26,25 @@
                {:change-id change-id})))))
 
 (defn- describe-with-change-picker []
-  (let [change-id (select-jj-change)]
+  (let [change-id (select-jj-change {:prompt "Select ref to describe: "})]
     (u/shell-out ["jj" "describe" "-r" change-id]
       {:echo? true})))
 
 (defn- squash-with-change-picker []
-  (let [change-id (select-jj-change)]
+  (let [change-id (select-jj-change {:prompt "Select ref to squash into parent: "})]
     (u/shell-out ["jj" "squash" "-f" change-id "-t" (str change-id "-")]
       {:echo? true})))
 
 (defn- squash-with-change-picker-with-parent-picker []
-  (let [change-id (select-jj-change)
-        parent-id (select-jj-change {:extra-changes [{:change-id (str change-id "-")
+  (let [change-id (select-jj-change {:prompt "Select ref to squash: "})
+        parent-id (select-jj-change {:prompt "Select ref to squash onto: "
+                                     :extra-changes [{:change-id (str change-id "-")
                                                       :description "(parent of selected change)"}]})]
     (u/shell-out ["jj" "squash" "-f" change-id "-t" parent-id]
       {:echo? true})))
 
 (defn- split-with-change-picker []
-  (let [change-id (select-jj-change)]
+  (let [change-id (select-jj-change {:prompt "Select ref to split: "})]
     (u/shell-out ["jj" "split" "-i" "-r" change-id]
       {:echo? true})))
 
