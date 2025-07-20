@@ -7,9 +7,11 @@
 (defn- select-jj-change [& [{:keys [extra-changes prompt]}]]
   (let [selection (ui/select (concat extra-changes (jj/get-changes))
                     {:prompt prompt
+                     :preview (str "echo {} | awk '{ print $2}' "
+                                   "| xargs jj show --stat --color=always")
                      :render-candidate
                      (fn [change]
-                       (format "%s %s %s"
+                       (format "%s %s %s %s"
                          (:graph-section change "")
                          (u/colorize :cyan (:change-id change))
                          (or (:description change)
